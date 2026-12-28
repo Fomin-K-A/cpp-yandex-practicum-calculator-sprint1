@@ -5,14 +5,19 @@
 #include "calculator.h"
 #include "stream_redirect.h"
 
+class ReadNumberTests : public ::testing::Test {
+protected:
+    Number num{};
+    std::istringstream input;
+    std::ostringstream err;
+    StreamRedirect redirect{std::cin, input.rdbuf()};
+    StreamRedirect redirect_err{ std::cerr, err.rdbuf() };
+};
+
 // Проверка корректного ввода числа
-TEST(ReadNumberTests, ValidInput) {
-    Number num = 3;
-    std::istringstream input("42");
-
-    // Подменяем буфер ввода и сохраняем исходный
-    StreamRedirect redirect(std::cin, input.rdbuf());
-
+TEST_F(ReadNumberTests, ValidInput) {
+    num = 3;
+    input.str("42");
     const bool is_ok = ReadNumber(num);
 
     EXPECT_TRUE(is_ok);
@@ -20,17 +25,13 @@ TEST(ReadNumberTests, ValidInput) {
 }
 
 // Проверка некорректного ввода.
-TEST(ReadNumberTests, InvalidInput) {
-    Number num = 3;
-    std::istringstream input("Hello");
-    std::ostringstream err;
-
-    StreamRedirect redirect_in(std::cin, input.rdbuf());
-    StreamRedirect redirect_err(std::cerr, err.rdbuf());
+TEST_F(ReadNumberTests, InvalidInput) {
+    num = 7;
+    input.str("Hello");
 
     const bool is_ok = ReadNumber(num);
 
     EXPECT_FALSE(is_ok);
-    EXPECT_DOUBLE_EQ(3.0, num);
+    EXPECT_DOUBLE_EQ(7.0, num);
     EXPECT_EQ("Error: Numeric operand expected\n", err.str());
 }
