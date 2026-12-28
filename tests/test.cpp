@@ -1,17 +1,27 @@
 #include <iostream>
 #include <sstream>
+#include <string>
 #include <gtest/gtest.h>
 
 #include "calculator.h"
 #include "stream_redirect.h"
 
-class ReadNumberTests : public ::testing::Test {
+class StreamTests : public ::testing::Test {
 protected:
-    Number num{};
     std::istringstream input;
     std::ostringstream err;
-    StreamRedirect redirect{std::cin, input.rdbuf()};
+    StreamRedirect redirect{ std::cin, input.rdbuf() };
     StreamRedirect redirect_err{ std::cerr, err.rdbuf() };
+};
+
+class ReadNumberTests : public StreamTests {
+protected:
+    Number num{};
+};
+
+class ReadOperationTests : public StreamTests {
+protected:
+    std::string op{};
 };
 
 // Проверка корректного ввода числа
