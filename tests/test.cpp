@@ -29,6 +29,13 @@ protected:
     std::string op{};
 };
 
+class InvalidReadOperationTests
+    : public StreamTests,
+      public ::testing::WithParamInterface<std::string> {
+protected:
+    std::string op{"+"};
+};
+
 // Проверка корректного ввода числа
 TEST_F(ReadNumberTests, ValidInput) {
     num = 3;
@@ -71,4 +78,21 @@ INSTANTIATE_TEST_SUITE_P(
         OperationParams{ "**","**" },
         OperationParams{ "unknown","unknown" }
     )
+);
+
+TEST_P(InvalidReadOperationTests, InvalidInput) {
+    const auto& str = GetParam();
+    input.str(str);
+
+    const bool is_ok = ReadOperation(op);
+
+    EXPECT_EQ("+", op);
+    EXPECT_FALSE(is_ok);
+    EXPECT_EQ("Error: Wrong input op \n", err.str());
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    InvalidOp,
+    InvalidReadOperationTests,
+    ::testing::Values("", "   ")
 );
