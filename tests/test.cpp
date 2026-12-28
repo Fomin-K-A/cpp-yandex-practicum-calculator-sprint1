@@ -2,9 +2,12 @@
 #include <sstream>
 #include <string>
 #include <gtest/gtest.h>
+#include <utility>
 
 #include "calculator.h"
 #include "stream_redirect.h"
+
+using OperationParams = std::pair<std::string, std::string>;
 
 class StreamTests : public ::testing::Test {
 protected:
@@ -19,7 +22,9 @@ protected:
     Number num{};
 };
 
-class ReadOperationTests : public StreamTests {
+class ReadOperationTests 
+    : public StreamTests,
+      public ::testing::WithParamInterface<OperationParams> {
 protected:
     std::string op{};
 };
@@ -46,38 +51,24 @@ TEST_F(ReadNumberTests, InvalidInput) {
     EXPECT_EQ("Error: Numeric operand expected\n", err.str());
 }
 
-TEST_F(ReadOperationTests, SingleCharacterOperation) {
-    input.str("+");
+TEST_P(ReadOperationTests, ValidInput) {
+    const auto& [input_data, expected] = GetParam();
+    input.str(input_data);
+    
     const bool is_ok = ReadOperation(op);
 
-    EXPECT_EQ("+", op);
+    EXPECT_EQ(expected, op);
     EXPECT_TRUE(is_ok);
     EXPECT_TRUE(err.str().empty());
 }
 
-TEST_F(ReadOperationTests, MultiCharacterOperation) {
-    input.str("**");
-    const bool is_ok = ReadOperation(op);
-
-    EXPECT_EQ("**", op);
-    EXPECT_TRUE(is_ok);
-    EXPECT_TRUE(err.str().empty());
-}
-
-TEST_F(ReadOperationTests, LeadingWhitespace) {
-    input.str(" -");
-    const bool is_ok = ReadOperation(op);
-
-    EXPECT_EQ("-", op);
-    EXPECT_TRUE(is_ok);
-    EXPECT_TRUE(err.str().empty());
-}
-
-TEST_F(ReadOperationTests, UnknownOperation) {
-    input.str("unknown");
-    const bool is_ok = ReadOperation(op);
-
-    EXPECT_EQ("unknown", op);
-    EXPECT_TRUE(is_ok);
-    EXPECT_TRUE(err.str().empty());
-}
+INSTANTIATE_TEST_SUITE_P(
+    Operations,
+    ReadOperationTests,
+    ::testing::Values(
+        OperationParams{ "+","+" },
+        OperationParams{ " -","-" },
+        OperationParams{ "**","**" },
+        OperationParams{ "unknown","unknown" }
+    )
+);
