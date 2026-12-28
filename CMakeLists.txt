@@ -57,4 +57,4 @@ target_link_libraries(TestCalculator PRIVATE
 include(GoogleTest)
 
 #Авто обнаружение тестов 
-gtest_discover_tests(CalculatorCore)
+gtest_discover_tests(TestCalculator)
