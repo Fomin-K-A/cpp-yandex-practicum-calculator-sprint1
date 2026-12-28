@@ -45,3 +45,39 @@ TEST_F(ReadNumberTests, InvalidInput) {
     EXPECT_DOUBLE_EQ(7.0, num);
     EXPECT_EQ("Error: Numeric operand expected\n", err.str());
 }
+
+TEST_F(ReadOperationTests, SingleCharacterOperation) {
+    input.str("+");
+    const bool is_ok = ReadOperation(op);
+
+    EXPECT_EQ("+", op);
+    EXPECT_TRUE(is_ok);
+    EXPECT_TRUE(err.str().empty());
+}
+
+TEST_F(ReadOperationTests, MultiCharacterOperation) {
+    input.str("**");
+    const bool is_ok = ReadOperation(op);
+
+    EXPECT_EQ("**", op);
+    EXPECT_TRUE(is_ok);
+    EXPECT_TRUE(err.str().empty());
+}
+
+TEST_F(ReadOperationTests, LeadingWhitespace) {
+    input.str(" -");
+    const bool is_ok = ReadOperation(op);
+
+    EXPECT_EQ("-", op);
+    EXPECT_TRUE(is_ok);
+    EXPECT_TRUE(err.str().empty());
+}
+
+TEST_F(ReadOperationTests, UnknownOperation) {
+    input.str("unknown");
+    const bool is_ok = ReadOperation(op);
+
+    EXPECT_EQ("unknown", op);
+    EXPECT_TRUE(is_ok);
+    EXPECT_TRUE(err.str().empty());
+}
