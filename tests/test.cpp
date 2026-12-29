@@ -46,9 +46,7 @@ protected:
 
 class CalculationTests
     : public CalculatorCycleTests,
-      public ::testing::WithParamInterface<CalculationParams> {
-
-};
+      public ::testing::WithParamInterface<CalculationParams> {};
 
 struct ErrorParams {
     std::string in;
@@ -61,7 +59,6 @@ class ErrorTests :
     public ::testing::WithParamInterface<ErrorParams>{
 };
 
-// Проверка корректного ввода числа
 TEST_F(ReadNumberTests, ValidInput) {
     num = 3;
     input.str("42");
@@ -71,7 +68,6 @@ TEST_F(ReadNumberTests, ValidInput) {
     EXPECT_DOUBLE_EQ(42.0, num);
 }
 
-// Проверка некорректного ввода.
 TEST_F(ReadNumberTests, InvalidInput) {
     num = 7;
     input.str("Hello");
@@ -190,5 +186,40 @@ INSTANTIATE_TEST_SUITE_P(
         ErrorParams{ "10 l", "", "Error: Memory is empty\n" },
         ErrorParams{ "10 +", "", "Error: Numeric operand expected\n" },
         ErrorParams{ "10", "", "Error: Wrong input op \n" }
+    )
+);
+
+INSTANTIATE_TEST_SUITE_P(
+    BoundaryOperations,
+    CalculationTests,
+    ::testing::Values(
+        CalculationParams{ "-10 + 5 = q", "-5\n" },
+        CalculationParams{ "-10 * -5 = q", "50\n" },
+        CalculationParams{ "10 - 20 = q", "-10\n" },
+        CalculationParams{ "1.5 + 2.5 = q", "4\n" },
+        CalculationParams{ "5 / 2 = q", "2.5\n" },
+        CalculationParams{ "0.1 + 0.2 = q", "0.3\n" },
+        CalculationParams{ "10 + 0 = q", "10\n" },
+        CalculationParams{ "10 * 0 = q", "0\n" },
+        CalculationParams{ "0 / 5 = q", "0\n" },
+        CalculationParams{ "2 ** -2 = q", "0.25\n" },
+        CalculationParams{ "5 ** 0 = q", "1\n" },
+        CalculationParams{ "0 ** 3 = q", "0\n" },
+        CalculationParams{ "   10   +   5   =   q", "15\n" },
+        CalculationParams{ "10\n+\n5\n=\nq", "15\n" },
+        CalculationParams{ "10 q", "" },
+        CalculationParams{ "10 = = q", "10\n10\n" }
+    )
+);
+
+INSTANTIATE_TEST_SUITE_P(
+    BoundaryErrors,
+    ErrorTests,
+    ::testing::Values(
+        ErrorParams{ "", "", "Error: Numeric operand expected\n" },
+        ErrorParams{ "   ", "", "Error: Numeric operand expected\n" },
+        ErrorParams{ "\n\t", "", "Error: Numeric operand expected\n" },
+        ErrorParams{ "10 +   ", "", "Error: Numeric operand expected\n" },
+        ErrorParams{ "10 = unknown", "10\n", "Error: Unknown token unknown\n" }
     )
 );
