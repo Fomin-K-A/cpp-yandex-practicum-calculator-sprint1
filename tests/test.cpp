@@ -54,6 +54,12 @@ struct ErrorParams {
     std::string expected_err;
 };
 
+void PrintTo(const ErrorParams& params, std::ostream* os) {
+    *os << "Input: " << ::testing::PrintToString(params.in)
+        << ", Output: " << ::testing::PrintToString(params.expected_out)
+        << ", Error: " << ::testing::PrintToString(params.expected_err);
+}
+
 class ErrorTests : 
     public CalculatorCycleTests,
     public ::testing::WithParamInterface<ErrorParams>{
