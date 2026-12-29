@@ -44,7 +44,7 @@ protected:
     StreamRedirect redirect_out{ std::cout,out.rdbuf() };
 };
 
-class ArithmeticTests 
+class CalculationTests
     : public CalculatorCycleTests,
       public ::testing::WithParamInterface<CalculationParams> {
 
@@ -111,7 +111,7 @@ INSTANTIATE_TEST_SUITE_P(
     ::testing::Values("", "   ")
 );
 
-TEST_P(ArithmeticTests, BasicOperations) {
+TEST_P(CalculationTests, ValidInput) {
     const auto& [in, expected] = GetParam();
 
     input.str(in);
@@ -123,8 +123,8 @@ TEST_P(ArithmeticTests, BasicOperations) {
 }
 
 INSTANTIATE_TEST_SUITE_P(
-    BasicOp,
-    ArithmeticTests,
+    ValidInput,
+    CalculationTests,
     ::testing::Values(
         CalculationParams{ "10 + 5 = q","15\n" },
         CalculationParams{ "10 - 5 = q","5\n" },
@@ -136,11 +136,24 @@ INSTANTIATE_TEST_SUITE_P(
 
 INSTANTIATE_TEST_SUITE_P(
     ChainedOperations,
-    ArithmeticTests,
+    CalculationTests,
     ::testing::Values(
         CalculationParams{ "10 + 5 - 3 = q","12\n" },
         CalculationParams{ "10 + 5 * 2 = q","30\n" },
         CalculationParams{ "100 / 5 * 2 = q","40\n" },
         CalculationParams{ "10 + 5 = * 2 = q","15\n30\n" }
+    )
+);
+
+INSTANTIATE_TEST_SUITE_P(
+    SaveLoadTest,
+    CalculationTests,
+    ::testing::Values(
+        CalculationParams{ "10 s : 25 l = q","10\n" },
+        CalculationParams{ "10 s : 20 s : 30 l = q","20\n" },
+        CalculationParams{ "10 s c = l = q","0\n10\n" },
+        CalculationParams{ "10 s : 5 l + 7 = q","17\n" },
+        CalculationParams{ "-15 s c l = q","-15\n" },
+        CalculationParams{ "0 s : 10 l = q","0\n" }
     )
 );
