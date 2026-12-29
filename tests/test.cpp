@@ -8,6 +8,7 @@
 #include "stream_redirect.h"
 
 using OperationParams = std::pair<std::string, std::string>;
+using CalculationParams = std::pair<std::string, std::string>;
 
 class StreamTests : public ::testing::Test {
 protected:
@@ -34,6 +35,19 @@ class InvalidReadOperationTests
       public ::testing::WithParamInterface<std::string> {
 protected:
     std::string op{"+"};
+};
+
+class CalculatorCycleTests
+    : public StreamTests {
+protected:
+    std::ostringstream out;
+    StreamRedirect redirect_out{ std::cout,out.rdbuf() };
+};
+
+class ArithmeticTests 
+    : public CalculatorCycleTests,
+      public ::testing::WithParamInterface<CalculationParams> {
+
 };
 
 // Проверка корректного ввода числа
@@ -95,4 +109,27 @@ INSTANTIATE_TEST_SUITE_P(
     InvalidOp,
     InvalidReadOperationTests,
     ::testing::Values("", "   ")
+);
+
+TEST_P(ArithmeticTests, BasicOperations) {
+    const auto& [in, expected] = GetParam();
+
+    input.str(in);
+    const bool is_ok = RunCalculatorCycle();
+
+    EXPECT_TRUE(is_ok);
+    EXPECT_EQ(expected, out.str());
+    EXPECT_TRUE(err.str().empty());
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    BasicOp,
+    ArithmeticTests,
+    ::testing::Values(
+        CalculationParams{ "10 + 5 = q","15\n" },
+        CalculationParams{ "10 - 5 = q","5\n" },
+        CalculationParams{ "10 * 5 = q","50\n" },
+        CalculationParams{ "10 / 5 = q","2\n" },
+        CalculationParams{ "2 ** 3 = q","8\n" }
+    )
 );
