@@ -50,6 +50,17 @@ class CalculationTests
 
 };
 
+struct ErrorParams {
+    std::string in;
+    std::string expected_out;
+    std::string expected_err;
+};
+
+class ErrorTests : 
+    public CalculatorCycleTests,
+    public ::testing::WithParamInterface<ErrorParams>{
+};
+
 // Проверка корректного ввода числа
 TEST_F(ReadNumberTests, ValidInput) {
     num = 3;
@@ -155,5 +166,29 @@ INSTANTIATE_TEST_SUITE_P(
         CalculationParams{ "10 s : 5 l + 7 = q","17\n" },
         CalculationParams{ "-15 s c l = q","-15\n" },
         CalculationParams{ "0 s : 10 l = q","0\n" }
+    )
+);
+
+TEST_P(ErrorTests, InvalidInput) {
+    const auto& [in, exp_out, exp_err] = GetParam();
+    input.str(in);
+
+    const bool is_ok = RunCalculatorCycle();
+
+    EXPECT_FALSE(is_ok);
+    EXPECT_EQ(exp_out, out.str());
+    EXPECT_EQ(exp_err, err.str());
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    InvalidOperations,
+    ErrorTests,
+    ::testing::Values(
+        ErrorParams{ "hello", "", "Error: Numeric operand expected\n" },
+        ErrorParams{ "10 + hello", "", "Error: Numeric operand expected\n" },
+        ErrorParams{ "10 unknown", "", "Error: Unknown token unknown\n" },
+        ErrorParams{ "10 l", "", "Error: Memory is empty\n" },
+        ErrorParams{ "10 +", "", "Error: Numeric operand expected\n" },
+        ErrorParams{ "10", "", "Error: Wrong input op \n" }
     )
 );
