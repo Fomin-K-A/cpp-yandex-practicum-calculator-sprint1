@@ -133,3 +133,14 @@ INSTANTIATE_TEST_SUITE_P(
         CalculationParams{ "2 ** 3 = q","8\n" }
     )
 );
+
+INSTANTIATE_TEST_SUITE_P(
+    ChainedOperations,
+    ArithmeticTests,
+    ::testing::Values(
+        CalculationParams{ "10 + 5 - 3 = q","12\n" },
+        CalculationParams{ "10 + 5 * 2 = q","30\n" },
+        CalculationParams{ "100 / 5 * 2 = q","40\n" },
+        CalculationParams{ "10 + 5 = * 2 = q","15\n30\n" }
+    )
+);
